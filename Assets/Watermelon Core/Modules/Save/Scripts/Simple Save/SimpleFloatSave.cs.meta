@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 884d02a3d3485a441af08636a36ffdc6
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 151733
+  packageName: Jelly Merge | Template + Editor
+  packageVersion: 1.4.2
+  assetPath: Assets/Watermelon Core/Modules/Save/Scripts/Simple Save/SimpleFloatSave.cs
+  uploadId: 758094

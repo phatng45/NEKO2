@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 6e5c387ca7c680544a56931a0eb77e7d
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 151733
+  packageName: Jelly Merge | Template + Editor
+  packageVersion: 1.4.2
+  assetPath: Assets/Project Files/Game/Scripts/Level System/LevelsDatabase.cs
+  uploadId: 758094

@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: fd5503a3fb9b1a14cb68edec0d987595
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 151733
+  packageName: Jelly Merge | Template + Editor
+  packageVersion: 1.4.2
+  assetPath: Assets/Watermelon Core/Scripts/Floating Text/FloatingTextController.cs
+  uploadId: 758094

@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: ae40f7bc5d470874aae4b1b83cb76a43
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 151733
+  packageName: Jelly Merge | Template + Editor
+  packageVersion: 1.4.2
+  assetPath: Assets/Watermelon Core/Modules/Inspector/Runtime/Attributes/LabelAttribute.cs
+  uploadId: 758094

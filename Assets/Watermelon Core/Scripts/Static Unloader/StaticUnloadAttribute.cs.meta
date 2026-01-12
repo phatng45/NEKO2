@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 29b51b1e937a04b44a26e8b8606d7317
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 151733
+  packageName: Jelly Merge | Template + Editor
+  packageVersion: 1.4.2
+  assetPath: Assets/Watermelon Core/Scripts/Static Unloader/StaticUnloadAttribute.cs
+  uploadId: 758094

@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: e9704167c327f3e4691bd9ecd2febe84
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 151733
+  packageName: Jelly Merge | Template + Editor
+  packageVersion: 1.4.2
+  assetPath: Assets/Watermelon Core/Modules/Initializer/Scripts/LoadingGraphics.cs
+  uploadId: 758094

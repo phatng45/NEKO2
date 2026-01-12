@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: e7784f842d531504cabbe43d83ea9324
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 151733
+  packageName: Jelly Merge | Template + Editor
+  packageVersion: 1.4.2
+  assetPath: Assets/Watermelon Core/Scripts/Particles/Scripts/ParticlesController.cs
+  uploadId: 758094

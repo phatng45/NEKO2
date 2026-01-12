@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 57975b2277fc8654791943284b6bfc79
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 151733
+  packageName: Jelly Merge | Template + Editor
+  packageVersion: 1.4.2
+  assetPath: Assets/Watermelon Core/Modules/Inspector/Editor/Drawers/Properties/DrawReferenceDrawer.cs
+  uploadId: 758094

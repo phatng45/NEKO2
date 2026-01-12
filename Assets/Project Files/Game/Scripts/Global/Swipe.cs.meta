@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: dd9ab67a1ad936c428696559ccb0c4c3
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 151733
+  packageName: Jelly Merge | Template + Editor
+  packageVersion: 1.4.2
+  assetPath: Assets/Project Files/Game/Scripts/Global/Swipe.cs
+  uploadId: 758094

@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 552bc67f9076c1a4cab8bac586c0696b
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 151733
+  packageName: Jelly Merge | Template + Editor
+  packageVersion: 1.4.2
+  assetPath: Assets/Watermelon Core/Modules/Tween/Scripts/Behaviors/TweenBehavior.cs
+  uploadId: 758094

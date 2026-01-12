@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 6c2da481c2768b44893123a7c3829b2c
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures: []
+  nonModifiableTextures: []
+  preprocessorOverride: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 151733
+  packageName: Jelly Merge | Template + Editor
+  packageVersion: 1.4.2
+  assetPath: Assets/Project Files/Game/Shaders/Watermelon Shaders/Includes/Light
+    Color/Light Color.hlsl
+  uploadId: 758094

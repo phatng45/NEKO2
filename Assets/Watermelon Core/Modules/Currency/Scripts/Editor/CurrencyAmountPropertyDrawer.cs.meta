@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 7e4ef68f715e75c4abf3f12e7d3c697a
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 151733
+  packageName: Jelly Merge | Template + Editor
+  packageVersion: 1.4.2
+  assetPath: Assets/Watermelon Core/Modules/Currency/Scripts/Editor/CurrencyAmountPropertyDrawer.cs
+  uploadId: 758094

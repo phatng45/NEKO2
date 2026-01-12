@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 8f8aaa30973e78a4a8dc79c32e677f6c
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 151733
+  packageName: Jelly Merge | Template + Editor
+  packageVersion: 1.4.2
+  assetPath: Assets/Watermelon Core/Modules/Monetization/Scripts/Purchasing/Editor/IAPSettingsEditor.cs
+  uploadId: 758094

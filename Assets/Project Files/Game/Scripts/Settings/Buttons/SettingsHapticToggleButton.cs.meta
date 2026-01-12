@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: b66358796731b8e4b845a1f5c9a60d1b
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 151733
+  packageName: Jelly Merge | Template + Editor
+  packageVersion: 1.4.2
+  assetPath: Assets/Project Files/Game/Scripts/Settings/Buttons/SettingsHapticToggleButton.cs
+  uploadId: 758094

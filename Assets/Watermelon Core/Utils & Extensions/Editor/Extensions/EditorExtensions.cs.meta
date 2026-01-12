@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: a5afa180f9a324243a222086b005c2a6
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 151733
+  packageName: Jelly Merge | Template + Editor
+  packageVersion: 1.4.2
+  assetPath: Assets/Watermelon Core/Utils & Extensions/Editor/Extensions/EditorExtensions.cs
+  uploadId: 758094

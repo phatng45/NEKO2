@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 1f0d322667bfe7c4eb2c099ff39cd768
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 151733
+  packageName: Jelly Merge | Template + Editor
+  packageVersion: 1.4.2
+  assetPath: Assets/Watermelon Core/Modules/Defines/Scripts/Editor/DefineManagerWindow.cs
+  uploadId: 758094

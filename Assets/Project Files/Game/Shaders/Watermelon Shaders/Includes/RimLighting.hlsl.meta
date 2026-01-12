@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: 312a91be3fc73ec4fa5517ae7291f78c
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures: []
+  nonModifiableTextures: []
+  preprocessorOverride: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 151733
+  packageName: Jelly Merge | Template + Editor
+  packageVersion: 1.4.2
+  assetPath: Assets/Project Files/Game/Shaders/Watermelon Shaders/Includes/RimLighting.hlsl
+  uploadId: 758094

@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: a6c1a012abbef304d9c0f6d83974055d
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 151733
+  packageName: Jelly Merge | Template + Editor
+  packageVersion: 1.4.2
+  assetPath: Assets/Watermelon Core/Scripts/Cached Components/CachedBoxCollider.cs
+  uploadId: 758094

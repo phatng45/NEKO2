@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: c261507076ff64141b5d90fd0b3c53b3
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 151733
+  packageName: Jelly Merge | Template + Editor
+  packageVersion: 1.4.2
+  assetPath: Assets/Watermelon Core/Modules/Pool/Scripts/Editor/PoolManagerEditor.cs
+  uploadId: 758094

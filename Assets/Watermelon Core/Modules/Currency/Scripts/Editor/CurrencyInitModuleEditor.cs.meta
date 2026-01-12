@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: ff3c8b18268aa4747b6abd897be5f324
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 151733
+  packageName: Jelly Merge | Template + Editor
+  packageVersion: 1.4.2
+  assetPath: Assets/Watermelon Core/Modules/Currency/Scripts/Editor/CurrencyInitModuleEditor.cs
+  uploadId: 758094

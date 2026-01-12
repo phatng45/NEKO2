@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: db7fa84957f201f4ea3905cf8761e6ec
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 151733
+  packageName: Jelly Merge | Template + Editor
+  packageVersion: 1.4.2
+  assetPath: Assets/Project Files/Game/Scripts/Settings/Buttons/SettingsRestoreButton.cs
+  uploadId: 758094

@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 1e8c4232862ff0248994ea1f065860f9
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 9100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 151733
+  packageName: Jelly Merge | Template + Editor
+  packageVersion: 1.4.2
+  assetPath: Assets/Project Files/Game/Animation/Cell/CellAnimator.controller
+  uploadId: 758094

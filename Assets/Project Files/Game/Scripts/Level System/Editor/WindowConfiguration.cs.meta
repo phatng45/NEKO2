@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 813922cdb71a4b54c9d8565c865f91bb
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 151733
+  packageName: Jelly Merge | Template + Editor
+  packageVersion: 1.4.2
+  assetPath: Assets/Project Files/Game/Scripts/Level System/Editor/WindowConfiguration.cs
+  uploadId: 758094

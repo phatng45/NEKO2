@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 67c586e2feaa40d46b0f78696af00702
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 151733
+  packageName: Jelly Merge | Template + Editor
+  packageVersion: 1.4.2
+  assetPath: Assets/Watermelon Core/Modules/Tween/Scripts/Cases/SystemTweenCases.cs
+  uploadId: 758094

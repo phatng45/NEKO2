@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 879c56adc886b7946a53306e9651066b
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 151733
+  packageName: Jelly Merge | Template + Editor
+  packageVersion: 1.4.2
+  assetPath: Assets/Project Files/Game/Scripts/Colors System/Editor/ColorsControllerEditor.cs
+  uploadId: 758094

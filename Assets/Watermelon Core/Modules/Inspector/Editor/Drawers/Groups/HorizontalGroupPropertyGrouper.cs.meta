@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: f2757b04250adc74fa0360c7f07c43ba
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 151733
+  packageName: Jelly Merge | Template + Editor
+  packageVersion: 1.4.2
+  assetPath: Assets/Watermelon Core/Modules/Inspector/Editor/Drawers/Groups/HorizontalGroupPropertyGrouper.cs
+  uploadId: 758094
