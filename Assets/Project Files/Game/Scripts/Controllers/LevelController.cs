@@ -30,7 +30,7 @@ namespace Watermelon.JellyMerge
         private bool stuckResolved = true;
         private bool lastMoveHasMerge = false;
 
-        private float particlesSpawnChance;
+        private float ParticlesSpawnChance => Mathf.Clamp01((float)instance.particlesLimit / instance.activeCubesAmount);
         private int activeCubesAmount;
 
         private Vector3 prevInput;
@@ -47,7 +47,7 @@ namespace Watermelon.JellyMerge
 
         public static float ParticleSpawnChance
         {
-            get { return instance.particlesSpawnChance; }
+            get { return instance.ParticlesSpawnChance; }
         }
 
 
@@ -293,8 +293,6 @@ namespace Watermelon.JellyMerge
 
             bool squishSoundHasPlayed = false;
 
-            particlesSpawnChance = Mathf.Clamp01((float)instance.particlesLimit / instance.activeCubesAmount);
-
             for (int line = 0; line < linesAmount; line++)
             {
                 bool hitAnimationInited = false;
@@ -310,8 +308,15 @@ namespace Watermelon.JellyMerge
                         pathLength = 0;
                     }
 
+                    if (pathLength <= 0 || currentItem.ColorID == ColorId.None)
+                    {
+                        if (currentItem.ColorID != ColorId.None)
+                        {
+                            prevColor = currentItem.ColorID;
+                        }
+                    }
                     // if item will move
-                    if (pathLength > 0 && currentItem.ColorID != ColorId.None)
+                    else
                     {
                         if (prevColor != ColorId.None && prevColor != currentItem.ColorID)
                         {
@@ -370,13 +375,6 @@ namespace Watermelon.JellyMerge
                             currentItem.InitEmptyItem();
                         }
                     }
-                    else
-                    {
-                        if (currentItem.ColorID != ColorId.None)
-                        {
-                            prevColor = currentItem.ColorID;
-                        }
-                    }
 
                     pathLength++;
                 }
@@ -387,10 +385,6 @@ namespace Watermelon.JellyMerge
             isTouchActive = true;
 
             CheckForLevelComplete();
-
-#if MODULE_HAPTIC
-            Haptic.Play(Haptic.HAPTIC_LIGHT);
-#endif
         }
 
         // returns vertical lines amount on UP or DOWN swipe and oposite
