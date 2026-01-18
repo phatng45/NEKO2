@@ -85,6 +85,12 @@ namespace Watermelon.JellyMerge
             InitGraphics(graphicsType);
         }
 
+        public void Init(ColorId cellColor)
+        {
+            colorId = cellColor;
+            jellyRef.Init(graphicsHolderTransform, colorId);
+        }
+
         private void InitPools()
         {
             simpleCubePool = PoolManager.GetPoolByName("SimpleCube");

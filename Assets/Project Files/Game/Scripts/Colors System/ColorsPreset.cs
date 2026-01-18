@@ -14,5 +14,7 @@ namespace Watermelon.JellyMerge
         public Color color1 = Color.white;
         public Color color2 = Color.white;
         public Color color3 = Color.white;
+
+        public Color[] colors;
     }
 }

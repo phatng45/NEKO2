@@ -1,5 +1,6 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 using Watermelon;
@@ -15,16 +16,12 @@ namespace Watermelon.JellyMerge
 
         [Header("References")]
         public List<ColorsPreset> presetsList;
+        public List<Material> materials;
 
-        [HideInInspector]
         public Material color1Material;
-        [HideInInspector]
         public Material color2Material;
-        [HideInInspector]
         public Material color3Material;
-        [HideInInspector]
         public Material bordersMaterial;
-        [HideInInspector]
         public Material backplaneMaterial;
 
         public static ColorsPreset CurrentPreset
@@ -45,6 +42,12 @@ namespace Watermelon.JellyMerge
         private void Awake()
         {
             instance = this;
+            materials = Enumerable.Range(0, (int)ColorId.Color10 - (int)ColorId.Color1).Select(i =>
+            {
+                var mat = Instantiate(color1Material);
+                mat.color = presetsList[0].colors[i];
+                return mat;
+            }).ToList();
 
             presetsList.Shuffle();
         }
@@ -69,6 +72,7 @@ namespace Watermelon.JellyMerge
             bordersMaterial.color = colorsPreset.borders;
             backplaneMaterial.color = colorsPreset.backplane;
 
+
             OnColorsPresetChanged?.Invoke();
 
 #if UNITY_EDITOR
@@ -78,18 +82,7 @@ namespace Watermelon.JellyMerge
 
         public static Material GetColorMaterial(ColorId colorId)
         {
-            if (colorId == ColorId.Color1)
-            {
-                return instance.color1Material;
-            }
-            else if (colorId == ColorId.Color2)
-            {
-                return instance.color2Material;
-            }
-            else
-            {
-                return instance.color3Material;
-            }
+            return instance. materials[(int)colorId - (int)ColorId.Color1];
         }
 
 #if UNITY_EDITOR

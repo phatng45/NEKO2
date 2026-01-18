@@ -282,98 +282,116 @@ namespace Watermelon.JellyMerge
             }
         }
 
-private IEnumerator Move(Vector2Int direction)
-{
-    lastMove = direction;
-    isTouchActive = false;
-    lastMoveHasMerge = false;
-
-    int linesAmount = GetLinesAmount(direction);
-    int itemsInLine = GetItemsInLineAmount(direction);
-
-    bool squishSoundPlayed = false;
-    particlesSpawnChance = Mathf.Clamp01((float)instance.particlesLimit / instance.activeCubesAmount);
-
-    for (int line = 0; line < linesAmount; line++)
-    {
-        int pathLength = 0;
-        ColorId prevColor = ColorId.None;
-        bool hitAnimationInited = false;
-
-        for (int index = 0; index < itemsInLine; index++)
+        private IEnumerator Move(Vector2Int direction)
         {
-            CellItem item = GetCell(direction, line, index);
-            ColorId color = item.ColorID;
+            lastMove = direction;
+            isTouchActive = false;
+            lastMoveHasMerge = false;
 
-            if (color == ColorId.Static)
+            int linesAmount = GetLinesAmount(direction);
+            int itemsInLine = GetItemsInLineAmount(direction);
+
+            bool squishSoundHasPlayed = false;
+
+            particlesSpawnChance = Mathf.Clamp01((float)instance.particlesLimit / instance.activeCubesAmount);
+
+            for (int line = 0; line < linesAmount; line++)
             {
-                pathLength = 0;
-                continue;
-            }
+                bool hitAnimationInited = false;
+                int pathLength = 0;
+                ColorId prevColor = ColorId.None;
 
-            if (pathLength == 0 || color == ColorId.None)
-            {
-                if (color != ColorId.None)
-                    prevColor = color;
-
-                pathLength++;
-                continue;
-            }
-
-            bool colorMismatch = prevColor != ColorId.None && prevColor != color;
-            if (colorMismatch)
-            {
-                pathLength--;
-                hitAnimationInited = false;
-            }
-
-            if (color != ColorId.None)
-                prevColor = color;
-
-            CellItem finalItem = GetFinalCellOnPath(direction, line, index, pathLength);
-            bool isMerge = finalItem.ColorID != ColorId.None && pathLength > 0;
-
-            if (isMerge)
-            {
-                lastMoveHasMerge = true;
-                colorsAmount[(int)color]--;
-
-                if (!hitAnimationInited)
+                for (int itemOnLine = 0; itemOnLine < itemsInLine; itemOnLine++)
                 {
-                    finalItem.Cell.PlayHitAnimation(direction);
-                    hitAnimationInited = true;
-                    lastCellsOfColor[(int)finalItem.ColorID] = finalItem.Cell;
-                }
+                    CellItem currentItem = GetCell(direction, line, itemOnLine);
 
-                if (!squishSoundPlayed)
-                {
-                    AudioController.PlaySound(AudioController.AudioClips.squishClip);
-                    squishSoundPlayed = true;
+                    if (currentItem.ColorID == ColorId.Static)
+                    {
+                        pathLength = 0;
+                    }
+
+                    // if item will move
+                    if (pathLength > 0 && currentItem.ColorID != ColorId.None)
+                    {
+                        if (prevColor != ColorId.None && prevColor != currentItem.ColorID)
+                        {
+                            pathLength--;
+                            hitAnimationInited = false;
+                        }
+
+                        if (currentItem.ColorID != ColorId.None)
+                        {
+                            prevColor = currentItem.ColorID;
+                        }
+
+                        bool disableAfterMove;
+                        CellItem finalItem = GetFinalCellOnPath(direction, line, itemOnLine, pathLength);
+
+                        // if final item on path is EMPTY
+                        if (finalItem.ColorID == ColorId.None || pathLength == 0)
+                        {
+                            finalItem.InitColoredItem(currentItem.Cell);
+                            disableAfterMove = false;
+                        }
+                        // if final item on path is Cell of the same color
+                        else
+                        {
+                            disableAfterMove = true;
+                            lastMoveHasMerge = true;
+                            colorsAmount[(int)currentItem.ColorID]--;
+
+                            // initing animation on final cell of path (if not done before)
+                            if (!hitAnimationInited)
+                            {
+                                finalItem.Cell.PlayHitAnimation(direction);
+                                hitAnimationInited = true;
+
+                                lastCellsOfColor[(int)finalItem.ColorID] = finalItem.Cell;
+                            }
+
+                            if (!squishSoundHasPlayed)
+                            {
+                                // Play squish sound
+                                AudioController.PlaySound(AudioController.AudioClips.squishClip);
+
+                                squishSoundHasPlayed = true;
+                            }
+                        }
+
+                        // determining whether the trail will be shown 
+                        CellItem nextItem = GetCell(direction, line, Mathf.Clamp(itemOnLine + 1, 0, itemsInLine - 1));
+                        bool showTrail = nextItem.ColorID == ColorId.None || nextItem.ColorID == ColorId.Static;
+
+                        // moving current cell physically
+                        MoveCell(currentItem.Cell.IndexPosition, direction * pathLength, disableAfterMove);
+
+                        if (pathLength != 0)
+                        {
+                            currentItem.InitEmptyItem();
+                        }
+                    }
+                    else
+                    {
+                        if (currentItem.ColorID != ColorId.None)
+                        {
+                            prevColor = currentItem.ColorID;
+                        }
+                    }
+
+                    pathLength++;
                 }
             }
-            else
-            {
-                finalItem.InitColoredItem(item.Cell);
-            }
 
-            MoveCell(item.Cell.IndexPosition, direction * pathLength, isMerge);
+            yield return new WaitForSeconds(CellBehaviour.AnimationTime);
 
-            if (pathLength > 0)
-                item.InitEmptyItem();
+            isTouchActive = true;
 
-            pathLength++;
-        }
-    }
-
-    yield return new WaitForSeconds(CellBehaviour.AnimationTime);
-
-    isTouchActive = true;
-    CheckForLevelComplete();
+            CheckForLevelComplete();
 
 #if MODULE_HAPTIC
-    Haptic.Play(Haptic.HAPTIC_LIGHT);
+            Haptic.Play(Haptic.HAPTIC_LIGHT);
 #endif
-}
+        }
 
         // returns vertical lines amount on UP or DOWN swipe and oposite
         private int GetLinesAmount(Vector2Int direction)
@@ -425,17 +443,6 @@ private IEnumerator Move(Vector2Int direction)
             }
         }
 
-        private CellItem GetFinalCellOnPathIfMatch(Vector2Int direction, int line, int item, int pathLength)
-        {
-            if (direction == Vector2Int.up || direction == Vector2Int.down)
-            {
-                return playgroud[line][direction.y == -1 ? item - pathLength : level.size.y - 1 - item + pathLength];
-            }
-            else
-            {
-                return playgroud[direction.x == -1 ? item - pathLength : level.size.x - 1 - item + pathLength][line];
-            }
-        }
 
         private void MoveCell(Vector2Int cellIndex, Vector2Int vector, bool disableAfterMove)
         {
