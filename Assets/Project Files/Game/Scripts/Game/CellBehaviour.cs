@@ -1,6 +1,7 @@
 ﻿#pragma warning disable 0649
 
 using System.Collections;
+using UnityEditor;
 using UnityEngine;
 using Watermelon;
 
@@ -20,6 +21,7 @@ namespace Watermelon.JellyMerge
         private GraphicsType graphicsType;
 
         private bool disableAfterMove = false;
+        private bool increaseLevelAfterMove = false;
         private bool wasMoved = false;
         private bool showHitParticle = false;
 
@@ -88,7 +90,6 @@ namespace Watermelon.JellyMerge
         public void Init(ColorId cellColor)
         {
             colorId = cellColor;
-            jellyRef.Init(graphicsHolderTransform, colorId);
         }
 
         private void InitPools()
@@ -113,9 +114,10 @@ namespace Watermelon.JellyMerge
             }
         }
 
-        public void Move(Vector2Int vector, bool disableAfterMove)
+        public void Move(Vector2Int vector, bool disableAfterMove, bool updateGraphicsAfterMove)
         {
             this.disableAfterMove = disableAfterMove;
+            this.increaseLevelAfterMove = updateGraphicsAfterMove;
             wasMoved = true;
 
             if (vector != Vector2Int.zero)
@@ -131,12 +133,16 @@ namespace Watermelon.JellyMerge
             }
             else
             {
-                OnMovementComplete();
+                transformRef.DOMove(transformRef.position + Vector3.zero, animationTime).SetEasing(Ease.Type.SineIn).OnComplete(() => OnMovementComplete());
             }
         }
 
         public void OnMovementComplete()
         {
+            if (increaseLevelAfterMove)
+            {
+                jellyRef.Init(graphicsHolderTransform, colorId);
+            }
             if (disableAfterMove)
             {
                 Disable();
@@ -276,6 +282,11 @@ namespace Watermelon.JellyMerge
                 jellyRef.Disable();
                 jellyRef = null;
             }
+        }
+
+        private void OnDrawGizmos()
+        {
+            Handles.Label(transformRef.position, $"{IndexPosition.x}, {IndexPosition.y}");
         }
     }
 }

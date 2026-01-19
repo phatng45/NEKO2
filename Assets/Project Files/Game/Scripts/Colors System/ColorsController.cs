@@ -82,7 +82,7 @@ namespace Watermelon.JellyMerge
 
         public static Material GetColorMaterial(ColorId colorId)
         {
-            return instance. materials[(int)colorId - (int)ColorId.Color1];
+            return instance.materials[(int)colorId - (int)ColorId.Color1];
         }
 
 #if UNITY_EDITOR

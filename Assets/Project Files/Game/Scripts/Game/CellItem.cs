@@ -21,20 +21,25 @@ namespace Watermelon.JellyMerge
             get { return cellBehaviour; }
         }
 
+        private Vector2Int position;
+        public Vector2Int Position => Cell?.IndexPosition ?? position;
+
         public CellItem()
         {
             colorID = ColorId.None;
             cellBehaviour = null;
         }
 
-        public void InitEmptyItem()
+        public void InitEmptyItem(Vector2Int? position = null)
         {
+            this.position = position ?? cellBehaviour.IndexPosition;
             colorID = ColorId.None;
             cellBehaviour = null;
         }
 
-        public void InitStaticItem()
+        public void InitStaticItem(Vector2Int position)
         {
+            this.position = position;
             colorID = ColorId.Static;
             cellBehaviour = null;
         }
@@ -43,6 +48,12 @@ namespace Watermelon.JellyMerge
         {
             cellBehaviour = cell;
             colorID = cell.ColorID;
+        }
+
+        public void InitColoredItem(ColorId nextLevel)
+        {
+            Cell.Init(nextLevel);
+            colorID = nextLevel;
         }
     }
 }
