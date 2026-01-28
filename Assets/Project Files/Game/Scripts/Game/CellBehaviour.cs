@@ -20,8 +20,7 @@ namespace Watermelon.JellyMerge
 
         private GraphicsType graphicsType;
 
-        private bool disableAfterMove = false;
-        private bool increaseLevelAfterMove = false;
+        private PostMoveAction action;
         private bool wasMoved = false;
         private bool showHitParticle = false;
 
@@ -78,7 +77,7 @@ namespace Watermelon.JellyMerge
 
         public void Init(ColorId cellColor, GraphicsType graphicsType)
         {
-            disableAfterMove = false;
+            action = PostMoveAction.None;
             transformRef.localScale = Vector3.one;
 
             colorId = cellColor;
@@ -114,10 +113,9 @@ namespace Watermelon.JellyMerge
             }
         }
 
-        public void Move(Vector2Int vector, bool disableAfterMove, bool updateGraphicsAfterMove)
+        public void Move(Vector2Int vector, PostMoveAction action)
         {
-            this.disableAfterMove = disableAfterMove;
-            this.increaseLevelAfterMove = updateGraphicsAfterMove;
+            this.action = action;
             wasMoved = true;
 
             if (vector != Vector2Int.zero)
@@ -139,11 +137,12 @@ namespace Watermelon.JellyMerge
 
         public void OnMovementComplete()
         {
-            if (increaseLevelAfterMove)
+            if (action == PostMoveAction.Upgrade)
             {
                 jellyRef.Init(graphicsHolderTransform, colorId);
             }
-            if (disableAfterMove)
+
+            if (action == PostMoveAction.Disable)
             {
                 Disable();
             }
@@ -153,11 +152,12 @@ namespace Watermelon.JellyMerge
             }
 
             wasMoved = false;
+            action = PostMoveAction.None;
         }
 
         private void OnTriggerEnter(Collider other)
         {
-            if (!disableAfterMove)
+            if (action != PostMoveAction.Disable)
             {
                 if (wasMoved)
                 {

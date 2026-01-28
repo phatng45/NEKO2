@@ -1,5 +1,12 @@
 ﻿namespace Watermelon.JellyMerge
 {
+    public enum PostMoveAction
+    {
+        None,
+        Disable,
+        Upgrade
+    }
+
     public enum ColorId
     {
         None = 0,

@@ -299,7 +299,6 @@ namespace Watermelon.JellyMerge
                     for (int item = 0; item < itemCount; item++)
                     {
                         CellItem cell = GetCell(direction, line, item);
-                        Debug.Log(cell.Position);
 
                         if (cell.ColorID == ColorId.Static)
                         {
@@ -315,8 +314,8 @@ namespace Watermelon.JellyMerge
                                 Debug.Log($"Found {cell.Cell.IndexPosition} matches {colorCell.Cell.IndexPosition}");
                                 if (FindFirstEmptyCell(line, item, out var empty) && IsBefore(direction, empty, colorCell))
                                 {
-                                    MoveCell(colorCell, empty, false, true);
-                                    MoveCell(cell, empty, true, false);
+                                    MoveCell(colorCell, empty, PostMoveAction.Upgrade);
+                                    MoveCell(cell, empty, PostMoveAction.Disable);
 
                                     Debug.Log($"EmptyCell: {empty.Position}");
                                     var cellBehaviour = colorCell.Cell;
@@ -330,8 +329,8 @@ namespace Watermelon.JellyMerge
                                 }
                                 else
                                 {
-                                    MoveCell(colorCell, colorCell, false, true);
-                                    MoveCell(cell, colorCell, true, false);
+                                    MoveCell(colorCell, colorCell, PostMoveAction.Upgrade);
+                                    MoveCell(cell, colorCell, PostMoveAction.Disable);
 
                                     colorCell.InitColoredItem(colorCell.ColorID + 1);
                                     cell.InitEmptyItem();
@@ -344,7 +343,7 @@ namespace Watermelon.JellyMerge
                             {
                                 if (FindFirstEmptyCell(line, item, out var empty))
                                 {
-                                    MoveCell(cell, empty, false, false);
+                                    MoveCell(cell, empty, PostMoveAction.None);
 
                                     empty.InitColoredItem(cell.Cell);
                                     cell.InitEmptyItem();
@@ -415,111 +414,6 @@ namespace Watermelon.JellyMerge
             return false;
         }
 
-        private IEnumerator Move2(Vector2Int direction)
-        {
-            lastMove = direction;
-            isTouchActive = false;
-            lastMoveHasMerge = false;
-
-            int linesAmount = GetLinesAmount(direction);
-            int itemsInLine = GetItemsInLineAmount(direction);
-
-            bool squishSoundHasPlayed = false;
-
-            for (int line = 0; line < linesAmount; line++)
-            {
-                bool hitAnimationInited = false;
-                int pathLength = 0;
-                ColorId prevColor = ColorId.None;
-
-                for (int itemOnLine = 0; itemOnLine < itemsInLine; itemOnLine++)
-                {
-                    CellItem currentItem = GetCell(direction, line, itemOnLine);
-
-                    if (currentItem.ColorID == ColorId.Static)
-                    {
-                        pathLength = 0;
-                    }
-
-                    if (pathLength <= 0 || currentItem.ColorID == ColorId.None)
-                    {
-                        if (currentItem.ColorID != ColorId.None)
-                        {
-                            prevColor = currentItem.ColorID;
-                        }
-                    }
-                    // if item will move
-                    else
-                    {
-                        if (prevColor != ColorId.None && prevColor != currentItem.ColorID)
-                        {
-                            pathLength--;
-                            hitAnimationInited = false;
-                        }
-
-                        if (currentItem.ColorID != ColorId.None)
-                        {
-                            prevColor = currentItem.ColorID;
-                        }
-
-                        bool disableAfterMove;
-                        CellItem finalItem = GetFinalCellOnPath(direction, line, itemOnLine, pathLength);
-
-                        // if final item on path is EMPTY
-                        if (finalItem.ColorID == ColorId.None || pathLength == 0)
-                        {
-                            finalItem.InitColoredItem(currentItem.Cell);
-                            disableAfterMove = false;
-                        }
-                        // if final item on path is Cell of the same color
-                        else
-                        {
-                            disableAfterMove = true;
-                            lastMoveHasMerge = true;
-                            colorsAmount[(int)currentItem.ColorID]--;
-
-                            // initing animation on final cell of path (if not done before)
-                            if (!hitAnimationInited)
-                            {
-                                finalItem.Cell.PlayHitAnimation(direction);
-                                hitAnimationInited = true;
-
-                                lastCellsOfColor[(int)finalItem.ColorID] = finalItem.Cell;
-                            }
-
-                            if (!squishSoundHasPlayed)
-                            {
-                                // Play squish sound
-                                AudioController.PlaySound(AudioController.AudioClips.squishClip);
-
-                                squishSoundHasPlayed = true;
-                            }
-                        }
-
-                        // determining whether the trail will be shown 
-                        CellItem nextItem = GetCell(direction, line, Mathf.Clamp(itemOnLine + 1, 0, itemsInLine - 1));
-                        bool showTrail = nextItem.ColorID == ColorId.None || nextItem.ColorID == ColorId.Static;
-
-                        // moving current cell physically
-                        MoveCell(currentItem.Cell.IndexPosition, direction * pathLength, disableAfterMove, false);
-
-                        if (pathLength != 0)
-                        {
-                            currentItem.InitEmptyItem(currentItem.Position);
-                        }
-                    }
-
-                    pathLength++;
-                }
-            }
-
-            yield return new WaitForSeconds(CellBehaviour.AnimationTime);
-
-            isTouchActive = true;
-
-            CheckForLevelComplete();
-        }
-
         // returns vertical lines amount on UP or DOWN swipe and oposite
         private int GetLinesAmount(Vector2Int direction)
         {
@@ -558,25 +452,7 @@ namespace Watermelon.JellyMerge
             }
         }
 
-        private CellItem GetFinalCellOnPath(Vector2Int direction, int line, int item, int pathLength)
-        {
-            if (direction == Vector2Int.up || direction == Vector2Int.down)
-            {
-                return playground[line][direction.y == -1 ? item - pathLength : level.size.y - 1 - item + pathLength];
-            }
-            else
-            {
-                return playground[direction.x == -1 ? item - pathLength : level.size.x - 1 - item + pathLength][line];
-            }
-        }
-
-
-        private void MoveCell(Vector2Int cellIndex, Vector2Int vector, bool disableAfterMove, bool increaseLevelAfterMove)
-        {
-            playground[cellIndex.x][cellIndex.y].Cell.Move(vector, disableAfterMove, increaseLevelAfterMove);
-        }
-
-        private void MoveCell(CellItem from, CellItem to, bool disableAfterMove, bool increaseLevelAfterMove)
+        private void MoveCell(CellItem from, CellItem to, PostMoveAction action)
         {
             var offsetX = to.Position.x - from.Position.x;
             var offsetY = to.Position.y - from.Position.y;
@@ -584,7 +460,7 @@ namespace Watermelon.JellyMerge
             var fromY = from.Position.y;
 
             Debug.Log($"Move {from.Position} {to.Position}");
-            playground[fromX][fromY].Cell.Move(new Vector2Int(offsetX, offsetY), disableAfterMove, increaseLevelAfterMove);
+            playground[fromX][fromY].Cell.Move(new Vector2Int(offsetX, offsetY), action);
         }
 
         public static void OnCellDeactivated()
