@@ -139,90 +139,7 @@ namespace Watermelon.JellyMerge
         {
             Vector3 levelCenter = new Vector3(-0.5f, 0f, -0.5f) + new Vector3(level.size.x * 0.5f, 0f, level.size.y * 0.5f);
             CameraController.Init(levelCenter, level.size);
-
-            GenerateBorder(CameraController.FrustrumSize);
-        }
-
-        private void GenerateBorder(Vector2 environmentSize)
-        {
-            List<Vector3> verts = new List<Vector3>();
-            Vector2[] uvs = new Vector2[verts.Count];
-            List<int> tris = new List<int>();
-
-            // top plane
-            float mostLeftX = -(environmentSize.x - level.size.x) * 0.5f - 0.5f;
-            float mostRightX = level.size.x - mostLeftX - 1f;
-            float mostLowZ = -(environmentSize.y - level.size.y) * 0.5f;
-            float mostHighZ = level.size.y - mostLowZ;
-
-            verts.Add(new Vector3(mostLeftX, 1f, mostHighZ));
-            verts.Add(new Vector3(-0.5f, 1f, mostHighZ));
-            verts.Add(new Vector3(level.size.x - 0.5f, 1f, mostHighZ));
-            verts.Add(new Vector3(mostRightX, 1f, mostHighZ));
-
-            verts.Add(new Vector3(mostLeftX, 1f, level.size.y - 0.5f));
-            verts.Add(new Vector3(-0.5f, 1f, level.size.y - 0.5f));
-            verts.Add(new Vector3(level.size.x - 0.5f, 1f, level.size.y - 0.5f));
-            verts.Add(new Vector3(mostRightX, 1f, level.size.y - 0.5f));
-
-            tris.AddRange(new int[] { 0, 5, 4 });
-            tris.AddRange(new int[] { 0, 1, 5 });
-            tris.AddRange(new int[] { 1, 2, 6 });
-            tris.AddRange(new int[] { 1, 6, 5 });
-            tris.AddRange(new int[] { 2, 3, 7 });
-            tris.AddRange(new int[] { 2, 7, 6 });
-
-
-            verts.Add(new Vector3(mostLeftX, 1f, -0.5f));
-            verts.Add(new Vector3(-0.5f, 1f, -0.5f));
-            verts.Add(new Vector3(level.size.x - 0.5f, 1f, -0.5f));
-            verts.Add(new Vector3(mostRightX, 1f, -0.5f));
-
-            tris.AddRange(new int[] { 4, 9, 8 });
-            tris.AddRange(new int[] { 4, 5, 9 });
-            tris.AddRange(new int[] { 6, 7, 11 });
-            tris.AddRange(new int[] { 6, 11, 10 });
-
-
-            verts.Add(new Vector3(mostLeftX, 1f, mostLowZ));
-            verts.Add(new Vector3(-0.5f, 1f, mostLowZ));
-            verts.Add(new Vector3(level.size.x - 0.5f, 1f, mostLowZ));
-            verts.Add(new Vector3(mostRightX, 1f, mostLowZ));
-
-            tris.AddRange(new int[] { 8, 9, 13 });
-            tris.AddRange(new int[] { 8, 13, 12 });
-            tris.AddRange(new int[] { 9, 10, 14 });
-            tris.AddRange(new int[] { 9, 14, 13 });
-            tris.AddRange(new int[] { 10, 15, 14 });
-            tris.AddRange(new int[] { 10, 11, 15 });
-
-
-            // vertical borders
-
-            verts.Add(new Vector3(-0.5f, 1f, level.size.y - 0.5f));                 //16
-            verts.Add(new Vector3(level.size.x - 0.5f, 1f, level.size.y - 0.5f));
-            verts.Add(new Vector3(-0.5f, 0f, level.size.y - 0.5f));
-            verts.Add(new Vector3(level.size.x - 0.5f, 0f, level.size.y - 0.5f));
-            verts.Add(new Vector3(-0.5f, 1f, -0.5f));                               //20
-            verts.Add(new Vector3(level.size.x - 0.5f, 1f, -0.5f));
-            verts.Add(new Vector3(-0.5f, 0f, -0.5f));
-            verts.Add(new Vector3(level.size.x - 0.5f, 0f, -0.5f));                 //23
-
-            tris.AddRange(new int[] { 20, 16, 18 });
-            tris.AddRange(new int[] { 20, 18, 22 });
-            tris.AddRange(new int[] { 16, 17, 19 });
-            tris.AddRange(new int[] { 16, 19, 18 });
-            tris.AddRange(new int[] { 17, 21, 19 });
-            tris.AddRange(new int[] { 19, 21, 23 });
-
-
-            Mesh mesh = new Mesh();
-            mesh.vertices = verts.ToArray();
-            mesh.triangles = tris.ToArray();
-            mesh.RecalculateNormals();
-
-
-            borderMeshFilter.mesh = mesh;
+            borderMeshFilter.mesh = level.GenerateBorder(CameraController.FrustrumSize);
         }
 
         #endregion
@@ -286,132 +203,62 @@ namespace Watermelon.JellyMerge
         {
             isTouchActive = false;
 
-            int  lineCount        = GetLinesAmount(direction);
-            int  itemCount        = GetItemsInLineAmount(direction);
-            bool lastMoveHasMerge = true;
+            int lineCount = GetLinesAmount(direction);
+            int itemCount = GetItemsInLineAmount(direction);
 
-            while (lastMoveHasMerge)
+            for (int line = 0; line < lineCount; line++)
             {
-                lastMoveHasMerge = false;
-                for (int line = 0; line < lineCount; line++)
+                var colorsSplitByStatic = new List<List<CellItem>> { new() };
+
+                for (int item = 0; item < itemCount; item++)
                 {
-                    CellItem colorCell = null;
+                    var cell = GetCell(direction, line, item);
+                    if (cell.ColorID == ColorId.Static)
+                    {
+                        colorsSplitByStatic.Add(new List<CellItem>());
+                    }
+                    else if (cell.ColorID.IsColor())
+                    {
+                        colorsSplitByStatic[^1].Add(cell);
+                    }
+                }
+
+                foreach (var sources in colorsSplitByStatic)
+                {
+                    if (sources.IsNullOrEmpty()) continue;
+
+                    for (int i = 0; i < sources.Count - 1; i++)
+                    {
+                        if (sources[i] == sources[i + 1])
+                        {
+                            // animate merge
+                            MoveCell(sources[i + 1], sources[i], PostMoveAction.Upgrade);
+                            sources.RemoveAt(i + 1);
+                        }
+                    }
+
                     for (int item = 0; item < itemCount; item++)
                     {
-                        CellItem cell = GetCell(direction, line, item);
+                        var cell = GetCell(direction, line, item);
+                        if (cell.ColorID != ColorId.Static)
+                            cell.Init(ColorId.None);
+                    }
 
-                        if (cell.ColorID == ColorId.Static)
-                        {
-                            colorCell = null;
-                            continue;
-                        }
+                    for (int i = 0; i < sources.Count; i++)
+                    {
+                        var target = GetCell(direction, line, i);
+                        var source = sources[i];
 
-                        if (cell.ColorID.IsColor())
-                        {
-                            if (cell.ColorID == colorCell?.ColorID)
-                            {
-                                lastMoveHasMerge = true;
-                                Debug.Log($"Found {cell.Cell.IndexPosition} matches {colorCell.Cell.IndexPosition}");
-                                if (FindFirstEmptyCell(line, item, out var empty) && IsBefore(direction, empty, colorCell))
-                                {
-                                    MoveCell(colorCell, empty, PostMoveAction.Upgrade);
-                                    MoveCell(cell, empty, PostMoveAction.Disable);
-
-                                    Debug.Log($"EmptyCell: {empty.Position}");
-                                    var cellBehaviour = colorCell.Cell;
-                                    cellBehaviour.Init(cellBehaviour.ColorID + 1);
-                                    empty.InitColoredItem(cellBehaviour);
-                                    colorCell.InitEmptyItem();
-                                    cell.InitEmptyItem();
-
-                                    Debug.Log($"Set ColorCell: {empty.Position}");
-                                    colorCell = empty;
-                                }
-                                else
-                                {
-                                    MoveCell(colorCell, colorCell, PostMoveAction.Upgrade);
-                                    MoveCell(cell, colorCell, PostMoveAction.Disable);
-
-                                    colorCell.InitColoredItem(colorCell.ColorID + 1);
-                                    cell.InitEmptyItem();
-
-                                    Debug.Log($"Set ColorCell: {colorCell}");
-                                    colorCell = colorCell;
-                                }
-                            }
-                            else
-                            {
-                                if (FindFirstEmptyCell(line, item, out var empty))
-                                {
-                                    MoveCell(cell, empty, PostMoveAction.None);
-
-                                    empty.InitColoredItem(cell.Cell);
-                                    cell.InitEmptyItem();
-
-                                    Debug.Log($"Set ColorCell: {cell.Position}");
-                                    colorCell = cell;
-                                }
-                                else
-                                {
-                                    Debug.Log($"Set ColorCell: {cell.Position}");
-                                    colorCell = cell;
-                                }
-                            }
-                        }
+                        MoveCell(source, target, PostMoveAction.None);
+                        target.Init(sources[i].ColorID);
                     }
                 }
-
-                yield return new WaitForSeconds(CellBehaviour.AnimationTime);
             }
 
+            yield return new WaitForSeconds(CellBehaviour.AnimationTime);
 
             isTouchActive = true;
-
             CheckForLevelComplete();
-
-            bool FindFirstEmptyCell(int line, int item, out CellItem empty)
-            {
-                empty = null;
-                for (int itemIndex = item - 1; itemIndex >= 0; itemIndex--)
-                {
-                    CellItem currentItem = GetCell(direction, line, itemIndex);
-                    if (currentItem.ColorID == ColorId.None)
-                    {
-                        empty = currentItem;
-                    }
-                    else
-                    {
-                        break;
-                    }
-                }
-
-                return empty != null;
-            }
-        }
-
-        private bool IsBefore(Vector2Int direction, CellItem a, CellItem b)
-        {
-            if (direction == Vector2Int.up)
-            {
-                return a.Position.y > b.Position.y;
-            }
-
-            if (direction == Vector2Int.down)
-            {
-                return a.Position.y < b.Position.y;
-            }
-
-            if (direction == Vector2Int.right)
-            {
-                return a.Position.x > b.Position.x;
-            }
-
-            if (direction == Vector2Int.left)
-            {
-                return a.Position.x < b.Position.x;
-            }
-
-            return false;
         }
 
         // returns vertical lines amount on UP or DOWN swipe and oposite
@@ -454,13 +301,11 @@ namespace Watermelon.JellyMerge
 
         private void MoveCell(CellItem from, CellItem to, PostMoveAction action)
         {
-            var offsetX = to.Position.x - from.Position.x;
-            var offsetY = to.Position.y - from.Position.y;
-            var fromX = from.Position.x;
-            var fromY = from.Position.y;
+            if (from.Cell == null)
+                return;
 
-            Debug.Log($"Move {from.Position} {to.Position}");
-            playground[fromX][fromY].Cell.Move(new Vector2Int(offsetX, offsetY), action);
+            var offset = to.Position - from.Position;
+            from.Cell.Move(offset, action);
         }
 
         public static void OnCellDeactivated()

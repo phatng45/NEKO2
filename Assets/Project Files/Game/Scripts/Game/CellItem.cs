@@ -32,8 +32,17 @@ namespace Watermelon.JellyMerge
 
         public void InitEmptyItem(Vector2Int? position = null)
         {
-            this.position = position ?? cellBehaviour.IndexPosition;
-            colorID = ColorId.None;
+            if (position.HasValue)
+            {
+                this.position = position.Value;
+            }
+            else if (cellBehaviour != null)
+            {
+                this.position = cellBehaviour.IndexPosition;
+            }
+            // else: keep existing position
+
+            colorID       = ColorId.None;
             cellBehaviour = null;
         }
 
@@ -54,6 +63,19 @@ namespace Watermelon.JellyMerge
         {
             Cell.Init(nextLevel);
             colorID = nextLevel;
+        }
+
+        // THE ONLY INIT METHOD
+        public void Init(ColorId newColor)
+        {
+            cellBehaviour = null;
+            colorID = newColor;
+
+            if (newColor.IsColor())
+            {
+                cellBehaviour = PoolManager.GetPoolByName("CellBehaviour").GetPooledObject().SetPosition(new Vector3(position.x, 0, position.y)).GetComponent<CellBehaviour>();
+                cellBehaviour.Init(newColor);
+            }
         }
     }
 }

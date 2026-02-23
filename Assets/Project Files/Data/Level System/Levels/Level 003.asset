@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e76ec94244b613745ac581835408ad75, type: 3}
   m_Name: Level 003
   m_EditorClassIdentifier: 
-  isLevelCorrect: 1
   size: {x: 5, y: 4}
   items:
   - ints: 00000000020000000100000002000000
