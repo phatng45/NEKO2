@@ -42,7 +42,7 @@ namespace Watermelon.JellyMerge
         private void Awake()
         {
             instance = this;
-            materials = Enumerable.Range(0, (int)ColorId.Color10 - (int)ColorId.Color1).Select(i =>
+            materials = Enumerable.Range(0, (int)CellType.Color10 - (int)CellType.Color1).Select(i =>
             {
                 var mat = Instantiate(color1Material);
                 mat.color = presetsList[0].colors[i];
@@ -80,9 +80,9 @@ namespace Watermelon.JellyMerge
 #endif
         }
 
-        public static Material GetColorMaterial(ColorId colorId)
+        public static Material GetColorMaterial(CellType cellType)
         {
-            return instance.materials[(int)colorId - (int)ColorId.Color1];
+            return instance.materials[(int)cellType - (int)CellType.Color1];
         }
 
 #if UNITY_EDITOR

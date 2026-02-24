@@ -7,7 +7,7 @@
         Upgrade
     }
 
-    public enum ColorId
+    public enum CellType
     {
         None = 0,
         Static = 1,

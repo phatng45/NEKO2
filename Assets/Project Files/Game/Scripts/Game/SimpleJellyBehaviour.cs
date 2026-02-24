@@ -28,7 +28,7 @@ namespace Watermelon.JellyMerge
             animatorMovementLayerIndex = animatorRef.GetLayerIndex("Movement Layer");
         }
 
-        public void Init(Transform graphicsHolder, ColorId cellColor)
+        public void Init(Transform graphicsHolder, CellType cellColor)
         {
             transform.SetParent(graphicsHolder);
             transform.localPosition = new Vector3(0f, 0f, 0f);

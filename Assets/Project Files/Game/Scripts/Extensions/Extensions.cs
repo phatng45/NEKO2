@@ -4,14 +4,14 @@ using Watermelon.JellyMerge;
 
 public static class Extensions
 {
-    public static bool IsColor(this ColorId color)
+    public static bool IsColor(this CellType color)
     {
-        return (int)color >= (int)ColorId.Color1 && (int)color <= (int)ColorId.Color64;
+        return (int)color >= (int)CellType.Color1 && (int)color <= (int)CellType.Color64;
     }
 
-    public static bool IsSpaceOr(this ColorId color, ColorId spaceOr)
+    public static bool IsSpaceOr(this CellType color, CellType spaceOr)
     {
-        return color == ColorId.None || color == spaceOr;
+        return color == CellType.None || color == spaceOr;
     }
 
     public static Mesh GenerateBorder(this Level level, Vector2 environmentSize)

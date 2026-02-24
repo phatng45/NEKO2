@@ -10,7 +10,6 @@ namespace Watermelon.JellyMerge
         private static LevelController instance;
 
         [Header("Settings")]
-        public int physicalCubesLimit = 100;
         public int particlesLimit = 50;
 
         [Header("References")]
@@ -85,7 +84,7 @@ namespace Watermelon.JellyMerge
             cellsBackPool.ReturnToPoolEverything();
             staticCellsPool.ReturnToPoolEverything();
 
-            for (int i = 0; i < System.Enum.GetNames(typeof(ColorId)).Length; i++)
+            for (int i = 0; i < System.Enum.GetNames(typeof(CellType)).Length; i++)
             {
                 colorsAmount.Add(0);
                 lastCellsOfColor.Add(null);
@@ -101,28 +100,29 @@ namespace Watermelon.JellyMerge
                 for (int j = 0; j < zLength; j++)
                 {
                     CellItem newCell = new CellItem();
-                    ColorId currentColorID = (ColorId)level.items[i].ints[j];
+                    newCell.Position = new Vector2Int(i, j);
 
-                    if (currentColorID == ColorId.None)
+                    CellType currentCellType = (CellType)level.items[i].ints[j];
+
+                    if (currentCellType == CellType.None)
                     {
-                        newCell.InitEmptyItem(new Vector2Int(i, j));
+                        newCell.CellType = CellType.None;
                     }
-                    else if (currentColorID == ColorId.Static)
+                    else if (currentCellType == CellType.Static)
                     {
-                        newCell.InitStaticItem(new Vector2Int(i, j));
-                        staticCellsPool.GetPooledObject().SetPosition(new Vector3(i, 0f, j));
+                        newCell.CellType = CellType.None;
+                        newCell.Cell     = staticCellsPool.GetPooledObject().SetPosition(new Vector3(i, 0f, j)).GetComponent<CellBehaviour>();
 
-                        colorsAmount[(int)ColorId.Static]++;
+                        colorsAmount[(int)CellType.Static]++;
                     }
                     else
                     {
                         activeCubesAmount++;
-                        CellBehaviour cell = cellsPool.GetPooledObject().SetPosition(new Vector3(i, 0f, j)).GetComponent<CellBehaviour>();
-                        cell.Init(currentColorID, xLength * zLength < physicalCubesLimit ? CellBehaviour.GraphicsType.Physical : CellBehaviour.GraphicsType.Simple);
 
-                        //counting amounts of all cells
+                        newCell.CellType = currentCellType;
+                        newCell.Cell     = cellsPool.GetPooledObject().SetPosition(new Vector3(i, 0f, j)).GetComponent<CellBehaviour>();
+
                         colorsAmount[level.items[i].ints[j]]++;
-                        newCell.InitColoredItem(cell);
                     }
 
                     currentLine.Add(newCell);
@@ -208,49 +208,40 @@ namespace Watermelon.JellyMerge
 
             for (int line = 0; line < lineCount; line++)
             {
-                var colorsSplitByStatic = new List<List<CellItem>> { new() };
-
                 for (int item = 0; item < itemCount; item++)
                 {
                     var cell = GetCell(direction, line, item);
-                    if (cell.ColorID == ColorId.Static)
+                    if (cell.CellType == CellType.Static)
                     {
-                        colorsSplitByStatic.Add(new List<CellItem>());
+                        continue;
                     }
-                    else if (cell.ColorID.IsColor())
-                    {
-                        colorsSplitByStatic[^1].Add(cell);
-                    }
-                }
 
-                foreach (var sources in colorsSplitByStatic)
-                {
-                    if (sources.IsNullOrEmpty()) continue;
-
-                    for (int i = 0; i < sources.Count - 1; i++)
+                    // find movable cell
+                    CellItem lastMovableCell = null;
+                    for (int itemBefore = item - 1; itemBefore >= 0; itemBefore--)
                     {
-                        if (sources[i] == sources[i + 1])
+                        var cellBefore = GetCell(direction, line, itemBefore);
+                        if (cellBefore.CellType == CellType.Static)
                         {
-                            // animate merge
-                            MoveCell(sources[i + 1], sources[i], PostMoveAction.Upgrade);
-                            sources.RemoveAt(i + 1);
+                            break;
+                        }
+
+                        if (cellBefore.CellType == cell.CellType)
+                        {
+                            lastMovableCell = null;
+                            MoveCell(cellBefore, cellBefore, PostMoveAction.Disable);
+                            MoveCell(cell, cellBefore, PostMoveAction.Upgrade);
+                        }
+
+                        if (cellBefore.CellType == CellType.None)
+                        {
+                            lastMovableCell = cellBefore;
                         }
                     }
 
-                    for (int item = 0; item < itemCount; item++)
+                    if (lastMovableCell != null)
                     {
-                        var cell = GetCell(direction, line, item);
-                        if (cell.ColorID != ColorId.Static)
-                            cell.Init(ColorId.None);
-                    }
-
-                    for (int i = 0; i < sources.Count; i++)
-                    {
-                        var target = GetCell(direction, line, i);
-                        var source = sources[i];
-
-                        MoveCell(source, target, PostMoveAction.None);
-                        target.Init(sources[i].ColorID);
+                        MoveCell(cell, lastMovableCell, PostMoveAction.None);
                     }
                 }
             }
@@ -260,6 +251,60 @@ namespace Watermelon.JellyMerge
             isTouchActive = true;
             CheckForLevelComplete();
         }
+
+
+        // private IEnumerator Move(Vector2Int direction)
+        // {
+        //     isTouchActive = false;
+        //
+        //     int lineCount = GetLinesAmount(direction);
+        //     int itemCount = GetItemsInLineAmount(direction);
+        //
+        //     for (int line = 0; line < lineCount; line++)
+        //     {
+        //         for (int item = 0; item < itemCount; item++)
+        //         {
+        //             var cell = GetCell(direction, line, item);
+        //             if (cell.CellType == CellType.Static)
+        //             {
+        //                 continue;
+        //             }
+        //
+        //             // find movable cell
+        //             CellItem lastMovableCell = null;
+        //             for (int itemBefore = item - 1; itemBefore >= 0; itemBefore--)
+        //             {
+        //                 var cellBefore = GetCell(direction, line, itemBefore);
+        //                 if (cellBefore.CellType == CellType.Static)
+        //                 {
+        //                     break;
+        //                 }
+        //
+        //                 if (cellBefore.CellType == cell.CellType)
+        //                 {
+        //                     lastMovableCell = null;
+        //                     MoveCell(cellBefore, cellBefore, PostMoveAction.Disable);
+        //                     MoveCell(cell, cellBefore, PostMoveAction.Upgrade);
+        //                 }
+        //
+        //                 if (cellBefore.CellType == CellType.None)
+        //                 {
+        //                     lastMovableCell = cellBefore;
+        //                 }
+        //             }
+        //
+        //             if (lastMovableCell != null)
+        //             {
+        //                 MoveCell(cell, lastMovableCell, PostMoveAction.None);
+        //             }
+        //         }
+        //     }
+        //
+        //     yield return new WaitForSeconds(CellBehaviour.AnimationTime);
+        //
+        //     isTouchActive = true;
+        //     CheckForLevelComplete();
+        // }
 
         // returns vertical lines amount on UP or DOWN swipe and oposite
         private int GetLinesAmount(Vector2Int direction)
@@ -301,11 +346,27 @@ namespace Watermelon.JellyMerge
 
         private void MoveCell(CellItem from, CellItem to, PostMoveAction action)
         {
-            if (from.Cell == null)
-                return;
-
-            var offset = to.Position - from.Position;
-            from.Cell.Move(offset, action);
+            // if (from.Cell == null)
+            //     return;
+            //
+            // var offset = to.Position - from.Position;
+            // from.Cell.Move(offset, action);
+            //
+            // if (action == PostMoveAction.Upgrade)
+            // {
+            //     to.Init(to.CellType + 1);
+            //     from.Init(CellType.None);
+            // }
+            // else if (action == PostMoveAction.None)
+            // {
+            //     to.Init(to.CellType);
+            //     from.Init(CellType.None);
+            // }
+            // else if (action == PostMoveAction.Disable)
+            // {
+            //     to.Init(CellType.None);
+            //     from.Init(CellType.None);
+            // }
         }
 
         public static void OnCellDeactivated()
@@ -338,7 +399,7 @@ namespace Watermelon.JellyMerge
 
             for (int i = 2; i < colorsAmount.Count; i++)
             {
-                if (colorsAmount[i] > 1 && i != (int)ColorId.None && i != (int)ColorId.Static)
+                if (colorsAmount[i] > 1 && i != (int)CellType.None && i != (int)CellType.Static)
                 {
                     isLevelComplete = false;
                 }
@@ -349,7 +410,7 @@ namespace Watermelon.JellyMerge
 
         private bool IsLevelStucked()
         {
-            if (stuckResolved || colorsAmount[(int)ColorId.Static] > 0)
+            if (stuckResolved || colorsAmount[(int)CellType.Static] > 0)
             {
                 return false;
             }
@@ -367,7 +428,7 @@ namespace Watermelon.JellyMerge
             {
                 for (int j = 0; j < level.size.y; j++)
                 {
-                    if (playground[i][j].ColorID != ColorId.None && playground[i][j].ColorID != ColorId.Static)
+                    if (playground[i][j].CellType != CellType.None && playground[i][j].CellType != CellType.Static)
                     {
                         xFilledCells[i]++;
                         zFilledCells[j]++;
@@ -392,7 +453,7 @@ namespace Watermelon.JellyMerge
                             notZeroItemsAmountZ++;
                         }
                     }
-                    else if (playground[i][j].ColorID == ColorId.Static)
+                    else if (playground[i][j].CellType == CellType.Static)
                     {
                         return false;
                     }
@@ -628,7 +689,7 @@ namespace Watermelon.JellyMerge
             {
                 for (int j = 0; j < level.size.y; j++)
                 {
-                    if (firstItem == null && playground[i][j].ColorID != ColorId.None && playground[i][j].ColorID != ColorId.Static)
+                    if (firstItem == null && playground[i][j].CellType != CellType.None && playground[i][j].CellType != CellType.Static)
                     {
                         firstItem = playground[i][j];
                     }
@@ -692,12 +753,12 @@ namespace Watermelon.JellyMerge
                 CellItem neighbour = playground[neighbourIndex.x][neighbourIndex.y];
 
                 // if neighbour has same color
-                if (neighbour.ColorID == currentCell.ColorID)
+                if (neighbour.CellType == currentCell.CellType)
                 {
                     return true;
                 }
                 // if neighbour is of other color and it's not checked already
-                else if (neighbour.ColorID != ColorId.None && neighbour.ColorID != ColorId.Static && sameColoresNeighboursMatrix[neighbourIndex.x][neighbourIndex.y] == -1)
+                else if (neighbour.CellType != CellType.None && neighbour.CellType != CellType.Static && sameColoresNeighboursMatrix[neighbourIndex.x][neighbourIndex.y] == -1)
                 {
                     bool neighbourFoundSameColor = FoundSameColoredNeighbour(neighbour.Cell);
 
@@ -713,7 +774,7 @@ namespace Watermelon.JellyMerge
 
         private void ResolveStuckSituation()
         {
-            if (playground[0][0].ColorID == ColorId.None)
+            if (playground[0][0].CellType == CellType.None)
             {
                 stuckResolved = true;
 
@@ -721,7 +782,7 @@ namespace Watermelon.JellyMerge
                 return;
             }
 
-            if (playground[0][level.size.y - 1].ColorID == ColorId.None)
+            if (playground[0][level.size.y - 1].CellType == CellType.None)
             {
                 stuckResolved = true;
 
@@ -729,7 +790,7 @@ namespace Watermelon.JellyMerge
                 return;
             }
 
-            if (playground[level.size.x - 1][0].ColorID == ColorId.None)
+            if (playground[level.size.x - 1][0].CellType == CellType.None)
             {
                 stuckResolved = true;
 
@@ -737,7 +798,7 @@ namespace Watermelon.JellyMerge
                 return;
             }
 
-            if (playground[level.size.x - 1][level.size.y - 1].ColorID == ColorId.None)
+            if (playground[level.size.x - 1][level.size.y - 1].CellType == CellType.None)
             {
                 stuckResolved = true;
 
@@ -749,7 +810,8 @@ namespace Watermelon.JellyMerge
         private void SpawnStaticCell(Vector2Int indexPosition)
         {
             staticCellsPool.GetPooledObject().SetPosition(new Vector3(indexPosition.x, 0f, indexPosition.y));
-            playground[indexPosition.x][indexPosition.y].InitStaticItem(indexPosition);
+            playground[indexPosition.x][indexPosition.y].CellType = CellType.Static;
+            playground[indexPosition.x][indexPosition.y].Cell     = staticCellsPool.GetPooledObject().SetPosition(new Vector3(indexPosition.x, 0f, indexPosition.y)).GetComponent<CellBehaviour>();
         }
 
         #endregion
@@ -781,7 +843,7 @@ namespace Watermelon.JellyMerge
                 if (lastCellsOfColor[i] != null)
                 {
                     Vector2Int cellIndex = lastCellsOfColor[i].IndexPosition;
-                    playground[cellIndex.x][cellIndex.y].InitEmptyItem(cellIndex);
+                    playground[cellIndex.x][cellIndex.y].CellType = CellType.None;
 
                     lastCellsOfColor[i].Hide();
 
@@ -790,11 +852,6 @@ namespace Watermelon.JellyMerge
             }
 
             yield return new WaitForSeconds(1f);
-
-#if MODULE_HAPTIC
-            Haptic.Play(Haptic.HAPTIC_HARD);
-#endif
-
             GameController.OnLevelComplete();
         }
 
@@ -827,7 +884,7 @@ namespace Watermelon.JellyMerge
             {
                 for (int j = 0; j < playground[i].Count; j++)
                 {
-                    if (playground[i][j].ColorID != ColorId.None && playground[i][j].ColorID != ColorId.Static)
+                    if (playground[i][j].CellType != CellType.None && playground[i][j].CellType != CellType.Static)
                     {
                         playground[i][j].Cell.Hide();
                     }

@@ -28,7 +28,7 @@ namespace Watermelon.JellyMerge
             }
         }
 
-        public void Init(Transform graphicsHolder, ColorId cellColor)
+        public void Init(Transform graphicsHolder, CellType cellColor)
         {
             followingBaseTransform.SetParent(graphicsHolder);
             followingBaseTransform.localPosition = new Vector3(0f, 0.476f, 0f);

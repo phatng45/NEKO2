@@ -75,11 +75,11 @@ namespace Watermelon
         {
             Serializer.Init();
             gridHandler = new CellTypesHandler();
-            gridHandler.AddCellType(new CellTypesHandler.CellType(0, ColorId.None.ToString(), new Color(0.4f, 0.4f, 0.4f)));
-            gridHandler.AddCellType(new CellTypesHandler.CellType(1, ColorId.Static.ToString(), new Color(0.25f, 0.25f, 0.25f)));
-            gridHandler.AddCellType(new CellTypesHandler.CellType(2, ColorId.Color1.ToString(), new Color(1f, 0.5f, 0.3f,0.8f)));
-            gridHandler.AddCellType(new CellTypesHandler.CellType(3, ColorId.Color2.ToString(), new Color(0.8f, 1f, 0.75f, 0.8f)));
-            gridHandler.AddCellType(new CellTypesHandler.CellType(4, ColorId.Color3.ToString(), new Color(0.5f, 0.8f, 1f, 0.8f)));
+            gridHandler.AddCellType(new CellTypesHandler.CellType(0, CellType.None.ToString(), new Color(0.4f, 0.4f, 0.4f)));
+            gridHandler.AddCellType(new CellTypesHandler.CellType(1, CellType.Static.ToString(), new Color(0.25f, 0.25f, 0.25f)));
+            gridHandler.AddCellType(new CellTypesHandler.CellType(2, CellType.Color1.ToString(), new Color(1f, 0.5f, 0.3f,0.8f)));
+            gridHandler.AddCellType(new CellTypesHandler.CellType(3, CellType.Color2.ToString(), new Color(0.8f, 1f, 0.75f, 0.8f)));
+            gridHandler.AddCellType(new CellTypesHandler.CellType(4, CellType.Color3.ToString(), new Color(0.5f, 0.8f, 1f, 0.8f)));
             currentSideBarWidth = PlayerPrefs.GetInt(PREFS_WIDTH, SIDEBAR_WIDTH);
 
         }
@@ -418,7 +418,7 @@ namespace Watermelon
 
                 bool colorCellExist = false; //Check if at least 1 color cell exist
 
-                int[] colorsAmount = new int[Enum.GetNames(typeof(ColorId)).Length];
+                int[] colorsAmount = new int[Enum.GetNames(typeof(CellType)).Length];
 
                 for (int i = 0; i < colorsAmount.Length; i++)
                 {
@@ -431,7 +431,7 @@ namespace Watermelon
                     {
                         tempCellType = GetItemsValue(i, j);
                         //counting amounts of all colors
-                        if ((tempCellType != (int)ColorId.Static) && (tempCellType != (int)ColorId.None))
+                        if ((tempCellType != (int)CellType.Static) && (tempCellType != (int)CellType.None))
                         {
                             colorCellExist = true;
                             colorsAmount[tempCellType]++;
@@ -448,7 +448,7 @@ namespace Watermelon
                 {
                     if (colorsAmount[i] == 1)
                     {
-                        errorLabels.Add($"Only one cell with {(ColorId)i} .");
+                        errorLabels.Add($"Only one cell with {(CellType)i} .");
                     }
                 }
             }

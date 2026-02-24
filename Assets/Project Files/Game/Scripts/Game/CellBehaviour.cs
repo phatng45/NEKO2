@@ -13,12 +13,8 @@ namespace Watermelon.JellyMerge
         private Transform graphicsHolderTransform;
 
         private Animator animator;
-        private IPool simpleCubePool;
         private IPool jellyCubePool;
         private JellyBehaviour jellyRef;
-        private SimpleJellyBehaviour simpleJellyRef;
-
-        private GraphicsType graphicsType;
 
         private PostMoveAction action;
         private bool wasMoved = false;
@@ -26,16 +22,10 @@ namespace Watermelon.JellyMerge
 
         private int hideParameter;
 
-        public enum GraphicsType
+        private CellType cellType;
+        public CellType CellType
         {
-            Physical,
-            Simple,
-        }
-
-        private ColorId colorId;
-        public ColorId ColorID
-        {
-            get { return colorId; }
+            get { return cellType; }
         }
 
         private bool isBorder;
@@ -46,7 +36,7 @@ namespace Watermelon.JellyMerge
 
         public bool IsMovable
         {
-            get { return colorId != ColorId.None && !isBorder; }
+            get { return cellType != CellType.None && !isBorder; }
         }
 
         public Vector2Int IndexPosition
@@ -75,42 +65,26 @@ namespace Watermelon.JellyMerge
             hideParameter = Animator.StringToHash("Hide");
         }
 
-        public void Init(ColorId cellColor, GraphicsType graphicsType)
+        public void Init(CellType cellColor)
         {
             action = PostMoveAction.None;
             transformRef.localScale = Vector3.one;
 
-            colorId = cellColor;
+            cellType = cellColor;
 
             InitPools();
-            InitGraphics(graphicsType);
-        }
-
-        public void Init(ColorId cellColor)
-        {
-            colorId = cellColor;
+            InitGraphics();
         }
 
         private void InitPools()
         {
-            simpleCubePool = PoolManager.GetPoolByName("SimpleCube");
             jellyCubePool = PoolManager.GetPoolByName("JellyCube");
         }
 
-        public void InitGraphics(GraphicsType graphicsType)
+        public void InitGraphics()
         {
-            this.graphicsType = graphicsType;
-
-            if (graphicsType == GraphicsType.Simple)
-            {
-                simpleJellyRef = simpleCubePool.GetPooledObject().SetPosition(transformRef.position).GetComponent<SimpleJellyBehaviour>();
-                simpleJellyRef.Init(graphicsHolderTransform, colorId);
-            }
-            else
-            {
-                jellyRef = jellyCubePool.GetPooledObject().SetPosition(transformRef.position).GetComponent<JellyBehaviour>();
-                jellyRef.Init(graphicsHolderTransform, colorId);
-            }
+            jellyRef = jellyCubePool.GetPooledObject().SetPosition(transformRef.position).GetComponent<JellyBehaviour>();
+            jellyRef.Init(graphicsHolderTransform, cellType);
         }
 
         public void Move(Vector2Int vector, PostMoveAction action)
@@ -121,13 +95,6 @@ namespace Watermelon.JellyMerge
             if (vector != Vector2Int.zero)
             {
                 transformRef.DOMove(transformRef.position + new Vector3(vector.x, 0f, vector.y), animationTime).SetEasing(Ease.Type.SineIn).OnComplete(() => OnMovementComplete());
-
-                if (graphicsType == GraphicsType.Simple)
-                {
-                    // calculating movement strength for apropriate animations blending depend on movement speed (distance)
-                    float strength = Mathf.Clamp(vector.magnitude, 0f, 4f) / 5f * Random.Range(0.85f, 1.15f);
-                    simpleJellyRef.PlayMoveAnimation(vector, strength);
-                }
             }
             else
             {
@@ -139,12 +106,12 @@ namespace Watermelon.JellyMerge
         {
             if (action == PostMoveAction.Upgrade)
             {
-                jellyRef.Init(graphicsHolderTransform, colorId);
+                jellyRef.Init(graphicsHolderTransform, cellType);
             }
 
             if (action == PostMoveAction.Disable)
             {
-                Disable();
+                gameObject.SetActive(false);
             }
             else
             {
@@ -178,7 +145,7 @@ namespace Watermelon.JellyMerge
 
                 PlaceHitParticle(particle.ParticleSystem.transform, LevelController.LastMove);
 
-                particle.ParticleSystem.GetComponent<ParticleSetuper>().SetMaterial(ColorsController.GetColorMaterial(colorId));
+                particle.ParticleSystem.GetComponent<ParticleSetuper>().SetMaterial(ColorsController.GetColorMaterial(cellType));
             }
         }
 
@@ -196,15 +163,7 @@ namespace Watermelon.JellyMerge
                 ShowHitParticle();
             }
             yield return new WaitForSeconds(animationTime * 0.1f);
-
-            if (graphicsType == GraphicsType.Simple)
-            {
-                simpleJellyRef?.Bounce();
-            }
-            else
-            {
-                jellyRef?.Bounce();
-            }
+            jellyRef?.Bounce();
         }
 
         private void PlaceHitParticle(Transform particle1, Vector2Int moveDirection)
@@ -241,41 +200,17 @@ namespace Watermelon.JellyMerge
             particleSystem.transform.eulerAngles = Vector3.right * 90f;
 
             ParticleSetuper particleSetuper = particleSystem.GetComponent<ParticleSetuper>();
-            particleSetuper.SetMaterial(ColorsController.GetColorMaterial(colorId));
+            particleSetuper.SetMaterial(ColorsController.GetColorMaterial(cellType));
         }
 
         public void OnHideAnimationExit()
         {
-            Disable();
-        }
-
-        private void Disable()
-        {
-            LevelController.OnCellDeactivated();
-
-            if (simpleJellyRef != null)
-            {
-                simpleJellyRef.Disable();
-            }
-
-            if (jellyRef != null)
-            {
-                jellyRef.Disable();
-            }
-
-            simpleJellyRef = null;
-            jellyRef = null;
-
             gameObject.SetActive(false);
         }
 
         private void OnDisable()
         {
-            if (simpleJellyRef != null)
-            {
-                simpleJellyRef.Disable();
-                simpleJellyRef = null;
-            }
+            LevelController.OnCellDeactivated();
 
             if (jellyRef != null)
             {
